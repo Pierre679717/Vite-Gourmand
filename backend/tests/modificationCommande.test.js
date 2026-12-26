@@ -13,7 +13,7 @@ const assert = require('node:assert/strict');
 const { pool } = require('../config/db.mysql');
 const { CommandeModel, ErreurCommande } = require('../models/commande.model');
 const CommandeController = require('../controllers/commande.controller');
-const { validerModification } = require('../utils/validationCommande');
+const { validerModification, aujourdhuiParis, ajouterJours } = require('../utils/validationCommande');
 const { mettreAJourStatCommande } = require('../models/statCommande.model');
 
 const AUJOURDHUI = '2026-11-12';
@@ -202,7 +202,7 @@ describe('PUT /api/commandes/:id', () => {
     test('champs invalides : 400 avec la liste des erreurs, sans appeler le géocodage', async () => {
         const res = fauxRes();
         await CommandeController.modifier(
-            { params: { id: '14' }, body: corpsValide({ heure_livraison: '25:00', contact_telephone: '12' }), user: { id: 3 } },
+            { params: { id: '14' }, body: corpsValide({ date_prestation: ajouterJours(aujourdhuiParis(), 30), heure_livraison: '25:00', contact_telephone: '12' }), user: { id: 3 } },
             res
         );
         assert.equal(res.statut, 400);
